@@ -19,7 +19,7 @@ public class playerAnimation : MonoBehaviour
     private static readonly int IsRunning = Animator.StringToHash("isRunning");
     private static readonly int Attack = Animator.StringToHash("Attack");
     private static readonly int Jump = Animator.StringToHash("Jump");
-    private static readonly int Hurt = Animator.StringToHash("Hurt");
+    private static readonly int Hurt = Animator.StringToHash("hurt");
 
     private void Awake()
     {

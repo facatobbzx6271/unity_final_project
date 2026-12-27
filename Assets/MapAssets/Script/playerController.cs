@@ -19,6 +19,10 @@ public class playerController : MonoBehaviour
     [SerializeField, Min(0.1f)] private float hurtLockDuration = 0.75f;
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+    [Header("Physics Materials")]
+    public PhysicsMaterial2D frictionless;
+    public PhysicsMaterial2D ground;
+
     [Header("Attack")]
     [SerializeField] private UnityEvent onAttack;
 
@@ -28,6 +32,7 @@ public class playerController : MonoBehaviour
     public bool isDeath;
 
     private Rigidbody2D body;
+    private Collider2D coll;
     private InputAction moveAction;
     private InputAction runAction;
     private InputAction crouchAction;
@@ -53,6 +58,7 @@ public class playerController : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
+        coll = GetComponent<Collider2D>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         animationController = GetComponentInChildren<playerAnimation>();
@@ -105,6 +111,9 @@ public class playerController : MonoBehaviour
 
     private void Update()
     {
+        if (coll != null && frictionless != null && ground != null)
+            coll.sharedMaterial = IsGrounded ? ground : frictionless;
+
         if (isHurt)
         {
             hurtLockCounter -= Time.deltaTime;
