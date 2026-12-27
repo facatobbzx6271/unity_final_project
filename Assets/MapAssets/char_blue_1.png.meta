@@ -1829,6 +1829,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Face
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 581
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76f940e876ed1c34c89b71417af7fd27
+      internalID: 153730951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -1845,6 +1867,7 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":448.0,"y":616.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
+      Face: 8476628503358658764
       char_blue_1_0: 8447237637920451778
       char_blue_1_1: 8983996018246493888
       char_blue_1_10: 2437092350471092710
@@ -1889,7 +1912,6 @@ TextureImporter:
       char_blue_1_46: -188380604136506804
       char_blue_1_47: -1298143489544349101
       char_blue_1_48: 329613314895102037
-      char_blue_1_49: 8476628503358658764
       char_blue_1_5: -8493123568342857448
       char_blue_1_50: 347800184873975534
       char_blue_1_51: 8127204714043183193
