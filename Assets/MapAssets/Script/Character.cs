@@ -17,11 +17,19 @@ public class Character : MonoBehaviour
 
     public UnityEvent<Transform> onHurt = new UnityEvent<Transform>();
     public UnityEvent onDeath = new UnityEvent();
+    public UnityEvent<Character> onHealthChange = new UnityEvent<Character>();
 
     private bool hasDied;
 
     private void Awake()
     {
+        if (onHurt == null)
+            onHurt = new UnityEvent<Transform>();
+        if (onDeath == null)
+            onDeath = new UnityEvent();
+        if (onHealthChange == null)
+            onHealthChange = new UnityEvent<Character>();
+
         // Keep the UnityEvents usable in the Inspector while guaranteeing that
         // player damage also applies knockback and death disables player input.
         playerController controller = GetComponent<playerController>();
@@ -29,11 +37,6 @@ public class Character : MonoBehaviour
             controller = GetComponentInParent<playerController>();
         if (controller == null)
             return;
-
-        if (onHurt == null)
-            onHurt = new UnityEvent<Transform>();
-        if (onDeath == null)
-            onDeath = new UnityEvent();
 
         if (!HasPersistentListener(onHurt, controller, nameof(playerController.GetHurt)))
             onHurt.AddListener(controller.GetHurt);
@@ -69,6 +72,7 @@ public class Character : MonoBehaviour
     private void Start()
     {
         currentHealth = maxHealth;
+        onHealthChange?.Invoke(this);
     }
 
     private void Update()
@@ -85,11 +89,17 @@ public class Character : MonoBehaviour
 
     public void Hurt(Attack attacker)
     {
-        if (hasDied || invulnerable || attacker == null) return;
+        if (hasDied || attacker == null) return;
+
+        // Player combo hitboxes should each register a hit during one combo.
+        // Invulnerability still protects against enemy/contact damage.
+        bool isPlayerAttack = attacker.GetComponentInParent<playerController>() != null;
+        if (invulnerable && !isPlayerAttack) return;
 
         if (currentHealth - attacker.damage > 0f)
         {
             currentHealth -= attacker.damage;
+            onHealthChange?.Invoke(this);
             TriggerInvulnerable();
             onHurt?.Invoke(attacker.transform);
         }
@@ -97,6 +107,7 @@ public class Character : MonoBehaviour
         {
             currentHealth = 0f;
             hasDied = true;
+            onHealthChange?.Invoke(this);
             onDeath?.Invoke();
         }
     }

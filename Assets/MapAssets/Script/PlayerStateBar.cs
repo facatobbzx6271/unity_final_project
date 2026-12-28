@@ -15,6 +15,17 @@ public class PlayerStateBar : MonoBehaviour
         healthImage.fillAmount = Mathf.Clamp01(percentage);
     }
 
+    public void OnHealthChange(Character character)
+    {
+        if (character == null)
+            return;
+
+        float percentage = character.maxHealth > 0f
+            ? character.currentHealth / character.maxHealth
+            : 0f;
+        OnHealthChange(percentage);
+    }
+
     private void Update()
     {
         if (healthImage == null || healthDelayImage == null)

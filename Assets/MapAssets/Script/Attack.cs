@@ -12,6 +12,23 @@ public class Attack : MonoBehaviour
     [Min(0f)] public float attackTimer = 0.2f;
 
     private float nextAttackTime;
+    private readonly HashSet<Character> hitCharacters = new HashSet<Character>();
+
+    private void Awake()
+    {
+        // A hitbox is positioned by its parent/animation, not by physics forces.
+        Rigidbody2D hitboxBody = GetComponent<Rigidbody2D>();
+        if (hitboxBody != null)
+        {
+            hitboxBody.gravityScale = 0f;
+            hitboxBody.bodyType = RigidbodyType2D.Kinematic;
+        }
+    }
+
+    private void OnEnable()
+    {
+        hitCharacters.Clear();
+    }
 
     /// <summary>Applies one directional melee hit when the player presses Attack.</summary>
     public void PerformAttack(Vector2 direction)
@@ -51,8 +68,23 @@ public class Attack : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        Character target = other.GetComponent<Character>();
-        if (target != null)
-            target.Hurt(this);
+        Character target = other.GetComponentInParent<Character>();
+        // Use the actual character root; hitbox objects may have accidental
+        // duplicate controller components attached in the scene.
+        Transform characterRoot = transform.root;
+        Character owner = characterRoot.GetComponent<Character>();
+        if (target == null || target == owner)
+            return;
+
+        playerController player = characterRoot.GetComponent<playerController>();
+        if (player != null && !player.isAttack)
+            return;
+
+        // One player hitbox should damage each target only once while active,
+        // even if the target has more than one collider.
+        if (player != null && !hitCharacters.Add(target))
+            return;
+
+        target.Hurt(this);
     }
 }

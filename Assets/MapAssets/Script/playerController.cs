@@ -18,6 +18,7 @@ public class playerController : MonoBehaviour
     [SerializeField, Min(0f)] private float jumpBufferTime = 0.1f;
     [SerializeField, Min(0.1f)] private float hurtLockDuration = 0.75f;
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private Transform attackRoot;
 
     [Header("Physics Materials")]
     public PhysicsMaterial2D frictionless;
@@ -39,7 +40,8 @@ public class playerController : MonoBehaviour
     private InputAction jumpAction;
     private InputAction attackAction;
     private playerAnimation animationController;
-    private Attack playerAttack;
+    private float attackRootScaleX = 1f;
+    private bool facingLeft;
     private float moveInput;
     public bool isCrouch;
     public bool isAttack;
@@ -57,12 +59,23 @@ public class playerController : MonoBehaviour
 
     private void Awake()
     {
+        // The controller belongs on the character root only. Attack hitbox
+        // objects in the scene had duplicate controllers and independent bodies.
+        if (transform.parent != null && transform.parent.GetComponentInParent<playerController>() != null)
+        {
+            enabled = false;
+            return;
+        }
+
         body = GetComponent<Rigidbody2D>();
         coll = GetComponent<Collider2D>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (attackRoot == null)
+            attackRoot = transform.Find("Attack");
+        if (attackRoot != null)
+            attackRootScaleX = Mathf.Abs(attackRoot.localScale.x);
         animationController = GetComponentInChildren<playerAnimation>();
-        playerAttack = GetComponent<Attack>();
 
         moveAction = new InputAction("Move", InputActionType.Value);
         moveAction.AddCompositeBinding("1DAxis")
@@ -80,6 +93,7 @@ public class playerController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (moveAction == null) return;
         moveAction.Enable();
         runAction.Enable();
         crouchAction.Enable();
@@ -91,22 +105,22 @@ public class playerController : MonoBehaviour
 
     private void OnDisable()
     {
-        jumpAction.performed -= OnJump;
-        attackAction.performed -= OnAttack;
-        moveAction.Disable();
-        runAction.Disable();
-        crouchAction.Disable();
-        jumpAction.Disable();
-        attackAction.Disable();
+        if (jumpAction != null) jumpAction.performed -= OnJump;
+        if (attackAction != null) attackAction.performed -= OnAttack;
+        moveAction?.Disable();
+        runAction?.Disable();
+        crouchAction?.Disable();
+        jumpAction?.Disable();
+        attackAction?.Disable();
     }
 
     private void OnDestroy()
     {
-        moveAction.Dispose();
-        runAction.Dispose();
-        crouchAction.Dispose();
-        jumpAction.Dispose();
-        attackAction.Dispose();
+        moveAction?.Dispose();
+        runAction?.Dispose();
+        crouchAction?.Dispose();
+        jumpAction?.Dispose();
+        attackAction?.Dispose();
     }
 
     private void Update()
@@ -133,8 +147,18 @@ public class playerController : MonoBehaviour
 
         if (spriteRenderer != null)
         {
-            if (moveInput < 0f) spriteRenderer.flipX = true;
-            else if (moveInput > 0f) spriteRenderer.flipX = false;
+            if (moveInput < 0f) facingLeft = true;
+            else if (moveInput > 0f) facingLeft = false;
+
+            spriteRenderer.flipX = facingLeft;
+        }
+
+        // SpriteRenderer.flipX only flips the picture. Mirror the hitbox group too.
+        if (attackRoot != null)
+        {
+            Vector3 scale = attackRoot.localScale;
+            scale.x = attackRootScaleX * (facingLeft ? -1f : 1f);
+            attackRoot.localScale = scale;
         }
     }
 
@@ -189,13 +213,6 @@ public class playerController : MonoBehaviour
         isAttack = true;
         if (animationController != null)
             animationController.PlayAttack();
-        if (playerAttack != null)
-        {
-            Vector2 attackDirection = spriteRenderer != null && spriteRenderer.flipX
-                ? Vector2.left
-                : Vector2.right;
-            playerAttack.PerformAttack(attackDirection);
-        }
         onAttack?.Invoke();
     }
 
